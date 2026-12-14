@@ -10,7 +10,7 @@ The Figma plugin in `figma-plugin/` builds these components and variables in any
 
 ## Components
 
-Each component belongs to one role: marker, outline, highlight, arrow, or label (see the token contract below). There is no redaction component: personal data is faked or pixelated in the capture (see [Personal data](#personal-data)). Tone names are the kit's, from the 2026 brand: **Ink** is the default; **Yellow** (#FFCA28) marks the one focal step of a frame, in an Ink halo, with Ink text; **Paper** is for neutral notes. Do and Dont use Ink and Paper and always carry a check or cross. Yellow is rationed: spend it on one step, and never put white type on it.
+Each component belongs to one role: marker, outline, highlight, arrow, or label (see the token contract below). There is no redaction component: personal data is faked or pixelated in the capture (see [Personal data](#personal-data)). Tone names are the kit's, from the 2026 brand: **Ink** is the default; **Yellow** (#FFCA28) marks the one focal step of a frame, plain with no halo, with Ink text; **Paper** is for neutral notes. Do and Dont use Ink and Paper and always carry a check or cross. Yellow is rationed: spend it on one step, and never put white type on it.
 
 ### Step badge
 
@@ -91,7 +91,7 @@ A single component.
 The canonical contract is `figma-plugin/annotation-tokens.json`. Everything below is generated from it by `npm run build:figma-plugin`, and CI fails when this page is stale. Change a value there, run the build, rebuild the kit in Figma with the plugin, and re-annotate: the verifier rejects annotations made with an older kit.
 
 - Schema version 1.
-- Identity hash (SHA-256 of the canonical JSON): `8bd4eea416ad4a8881a5c15bb50ea3a93764d759cef4a1a16cbbc0c831d1c5e0`
+- Identity hash (SHA-256 of the canonical JSON): `920bcf6e62e28b90aee301713735d949938cc9cbaa30ccb371b9e3fe907955b5`
 - The plugin stamps this hash on the Figma file and on every kit component. The extraction reads it back, and `record-annotation.mjs` compares it with this repository.
 
 ### Annotation components
@@ -112,9 +112,9 @@ Use only these. Placing a hand-drawn shape, an unlisted component, or a componen
 
 - Role `mark` is ink `#000000`. Default mark and the main emphasis color. Ink and Paper carry the work; Yellow is spent once.
 - Role `halo` is paper `#FFFFFF`. Outline under Ink marks so they survive dark screenshot regions.
-- Role `haloInk` is ink `#000000`. Outline under Yellow and Paper marks. Yellow and Paper do not separate from a light screenshot on their own; an Ink halo does, and Yellow still reads against it on dark regions.
+- Role `haloInk` is ink `#000000`. Outline under Paper and Dont marks. Paper does not separate from a light screenshot on its own; an Ink halo does. Yellow has no halo: it stands alone.
 - Role `onMark` is paper `#FFFFFF`. Text on Ink surfaces.
-- Role `markYellow` is yellow `#FFCA28`. The one focal step of a frame: its badge and its outline. Yellow is how the brand points; never more than one step per frame.
+- Role `markYellow` is yellow `#FFCA28`. The one focal step of a frame: its badge and its outline, drawn plain with no halo. Yellow is how the brand points; never more than one step per frame.
 - Role `onYellow` is ink `#000000`. Text on Yellow marks. Ink only; the brand never sets white type on Yellow.
 - Role `ink` is ink `#000000`. Low-emphasis notes, key caps, and the dim overlay.
 - Role `paper` is paper `#FFFFFF`. Neutral notes and the Dont mark: a Paper fill with an Ink halo.
@@ -124,12 +124,12 @@ Use only these. Placing a hand-drawn shape, an unlisted component, or a componen
 ### Tones and contrast
 
 - **Ink**: #FFFFFF text on #000000 is 21.00:1; mark against halo 21.00:1; for light and dark screenshot regions.
-- **Yellow**: #000000 text on #FFCA28 is 13.73:1; mark against halo 13.73:1; for light and dark screenshot regions.
+- **Yellow**: #000000 text on #FFCA28 is 13.73:1; no halo (solo; a person confirms it reads); for light and dark screenshot regions.
 - **Paper**: #000000 text on #FFFFFF is 21.00:1; mark against halo 21.00:1; for light and dark screenshot regions.
 - **Do**: #FFFFFF text on #000000 is 21.00:1; mark against halo 21.00:1; for light and dark screenshot regions; needs a check marker.
 - **Dont**: #000000 text on #FFFFFF is 21.00:1; mark against halo 21.00:1; for light and dark screenshot regions; needs a cross marker.
 
-Rules: text 4.5:1, or 3:1 for large text (24 px, or 18.67 px bold). A mark reaches 3:1 against the screenshot beside it through its fill or, failing that, its halo (which must itself reach 3:1 against the fill). Light regions are those whose mean luminance is at least 0.35. Annotated screenshots carry no Pantheon logo. If one is genuinely needed, use an approved lockup with clear space and minimum size, and never recolor, stretch, rotate, distort, or cover it. No gradients as annotation label or component backgrounds.
+Rules: text 4.5:1, or 3:1 for large text (24 px, or 18.67 px bold). A mark reaches 3:1 against the screenshot beside it through its fill or, failing that, its halo (which must itself reach 3:1 against the fill). A solo tone has no halo and is exempt from that test; the verifier asks a person to confirm it reads. Light regions are those whose mean luminance is at least 0.35. Annotated screenshots carry no Pantheon logo. If one is genuinely needed, use an approved lockup with clear space and minimum size, and never recolor, stretch, rotate, distort, or cover it. No gradients as annotation label or component backgrounds.
 
 ### Typography
 
@@ -202,6 +202,7 @@ Collection **Annotation**, created by the plugin from the tokens. Color variable
 - `target-geometry`: A target has a selector but no bounding box, so its position was not checked.
 - `text-fit`: Text is close to its box width. The overflow check is an estimate, because Figma doesn't expose measured overflow.
 - `font-fallback`: Labels use the contract's label fallback font because the label font was unavailable when the kit was built. Only a contract that lists a fallback raises this.
+- `solo-legibility`: A Yellow mark has no halo, so on a light screenshot it falls short of 3:1 by design. Open the export and confirm the mark is easy to see; the numeral and the alt text must carry the step without the color.
 - `yellow-budget`: A Yellow mark is in the frame. Yellow marks one focal step (its badge and its outline); confirm no other step uses it.
 - `alt-text`: The alt text is ambiguous (generic step labels, a one-word subject, or annotation words).
 - `alt-task`: The alt text says what the screen is and what the reader does there. Always required.

@@ -57,7 +57,7 @@
     },
     "haloInk": {
       "color": "ink",
-      "note": "Outline under Yellow and Paper marks. Yellow and Paper do not separate from a light screenshot on their own; an Ink halo does, and Yellow still reads against it on dark regions."
+      "note": "Outline under Paper and Dont marks. Paper does not separate from a light screenshot on its own; an Ink halo does. Yellow has no halo: it stands alone."
     },
     "onMark": {
       "color": "paper",
@@ -65,7 +65,7 @@
     },
     "markYellow": {
       "color": "yellow",
-      "note": "The one focal step of a frame: its badge and its outline. Yellow is how the brand points; never more than one step per frame."
+      "note": "The one focal step of a frame: its badge and its outline, drawn plain with no halo. Yellow is how the brand points; never more than one step per frame."
     },
     "onYellow": {
       "color": "ink",
@@ -101,12 +101,12 @@
     "Yellow": {
       "fill": "markYellow",
       "text": "onYellow",
-      "halo": "haloInk",
       "backgrounds": [
         "light",
         "dark"
       ],
-      "brandColor": "yellow"
+      "brandColor": "yellow",
+      "solo": true
     },
     "Paper": {
       "fill": "paper",
@@ -150,7 +150,7 @@
     "dark": {
       "preferredTone": "Ink",
       "halo": "paper",
-      "note": "Ink with its Paper halo reads on dark regions. Yellow, with its Ink halo, reads on both and is reserved for the one focal step."
+      "note": "Ink with its Paper halo reads on dark regions. Yellow, plain and with no halo, is reserved for the one focal step; a person confirms it reads against the screenshot."
     }
   },
   "taxonomy": {
@@ -333,7 +333,7 @@
     "largeTextMinPxBold": 18.67,
     "graphicalObject": 3,
     "markVersusHalo": 3,
-    "note": "WCAG 2.2 AA: 1.4.3 for text, 1.4.11 for marks. A mark is perceivable when its fill or its halo reaches 3:1 against the screenshot beneath it, and the fill reaches 3:1 against its halo."
+    "note": "WCAG 2.2 AA: 1.4.3 for text, 1.4.11 for marks. A mark is perceivable when its fill or its halo reaches 3:1 against the screenshot beneath it, and the fill reaches 3:1 against its halo. A solo tone (Yellow) has no halo and is exempt from the 3:1 mark test; a person confirms it reads."
   },
   "logo": {
     "policy": "Annotated screenshots carry no Pantheon logo. If one is genuinely needed, use an approved lockup with clear space and minimum size, and never recolor, stretch, rotate, distort, or cover it."

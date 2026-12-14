@@ -54,7 +54,7 @@ await test('the token file has the 2026 brand palette (guidelines v4.0 pp. 33-34
 
 await test('every role, tone, and variable points at something that exists', () => {
   for (const [r, d] of Object.entries(T.roles)) assert.ok(T.brand[d.color], `role ${r}`);
-  for (const [n, d] of Object.entries(T.tones)) for (const k of ['fill', 'text', 'halo']) assert.ok(T.roles[d[k]], `${n}.${k}`);
+  for (const [n, d] of Object.entries(T.tones)) for (const k of ['fill', 'text', 'halo']) if (k !== 'halo' || !d.solo) assert.ok(T.roles[d[k]], `${n}.${k}`);
   for (const col of T.figmaVariables.collections) for (const v of col.vars) {
     if (v.brand) assert.ok(T.brand[v.brand], v.name);
     if (v.role) assert.ok(T.roles[v.role], v.name);
@@ -87,12 +87,14 @@ await test('every tone meets WCAG AA for its text, and Yellow never takes white 
     assert.ok(ratio >= T.contrast.textLarge, `${tone} ${ratio.toFixed(2)}:1`);
     if (ratio < T.contrast.textNormal) assert.ok(isLargeText(T, minText, true), `${tone} is ${ratio.toFixed(2)}:1, so its text must be large bold; the smallest is ${minText}px`);
     assert.ok(!(c.fill === T.brand.yellow.hex && c.text === T.brand.paper.hex), `${tone} sets white type on Yellow`);
-    assert.ok(contrast(c.fill, c.halo) >= T.contrast.markVersusHalo || T.tones[tone].backgrounds.length === 1, `${tone} mark against its halo`);
+    assert.ok(!c.halo || contrast(c.fill, c.halo) >= T.contrast.markVersusHalo || T.tones[tone].backgrounds.length === 1, `${tone} mark against its halo`);
   }
   assert.equal(T.roles.mark.color, 'ink', 'Ink leads');
   assert.equal(T.roles.onYellow.color, 'ink', 'text on Yellow is Ink, never white');
   for (const [r, d] of Object.entries(T.roles)) assert.ok(!['brick', 'sky'].includes(d.color), `role ${r} uses a reserved color (one accent per artifact, never beside Yellow)`);
-  assert.equal(T.tones.Yellow.halo, 'haloInk', 'Yellow sits in an Ink halo: Yellow alone is 1.5:1 on white');
+  assert.equal(T.tones.Yellow.halo, undefined, 'Yellow has no halo');
+  assert.equal(T.tones.Yellow.solo, true, 'Yellow is a solo tone');
+  assert.equal(T.tones.Paper.halo, 'haloInk', 'Paper still sits in an Ink halo');
 });
 
 await test('Do and Dont differ in fill (Ink vs Paper) and still carry a check or cross, so meaning never rides on color alone', () => {
@@ -252,7 +254,7 @@ function mockFigma(f, manifest) {
     for (const t of n.texts || []) inst.children.push(mk({ type: 'TEXT', name: 'text', characters: t.characters, fontName: { family: t.family, style: t.style }, fontSize: t.size, textAutoResize: t.autoResize, textTruncation: t.truncation, fills: [{ type: 'SOLID', color: hexRgb(t.fillHex), opacity: 1, visible: true }], absoluteBoundingBox: box(t.bbox), parent: inst }));
     if (n.strokeMax === undefined) inst.strokes = (n.strokes || []).map(paint);
     else {
-      inst.children.push(mk({ type: 'VECTOR', name: 'halo', fills: [], strokes: [paint(n.strokes[1] || n.strokes[0])], strokeWeight: 12, parent: inst, absoluteBoundingBox: box(n.bbox) }));
+      if (n.strokes[1]) inst.children.push(mk({ type: 'VECTOR', name: 'halo', fills: [], strokes: [paint(n.strokes[1])], strokeWeight: 12, parent: inst, absoluteBoundingBox: box(n.bbox) }));
       inst.children.push(mk({ type: 'VECTOR', name: 'mark', fills: [], strokes: [paint(n.strokes[0])], strokeWeight: n.strokeMax ?? 0, parent: inst, absoluteBoundingBox: box(n.bbox) }));
     }
     frame.children.push(inst);
@@ -524,9 +526,14 @@ await test('regression, fixed: translations-sync-1 without box 3 or the Redact l
   }));
   assert.equal(r.status, 'pass', JSON.stringify(r.checks.filter(c => c.status === 'fail')));
 });
-await test('a Yellow mark in its Ink halo passes contrast and grayscale on a light screenshot', () => {
-  const r = verifyAnnotation(inputFor(F['light-ui'], { mutate: m => { const n = node(m, /^Step 1/); n.component.variant.Tone = 'Yellow'; n.fills = [{ type: 'SOLID', hex: T.brand.yellow.hex, opacity: 1 }]; n.strokes = [{ type: 'SOLID', hex: T.brand.ink.hex, opacity: 1 }]; n.markHex = T.brand.yellow.hex; n.texts[0].fillHex = T.brand.ink.hex; n.texts[0].surfaceHex = T.brand.yellow.hex; } }));
-  for (const id of ['contrast', 'grayscale']) assert.ok(!failedIds(r).includes(id), `${id} should pass for Yellow in an Ink halo; failed: ${failedIds(r).join(', ')}`);
+await test('a Yellow solo mark on a light screenshot passes the checks and asks a person to confirm it reads', () => {
+  const r = verifyAnnotation(inputFor(F['light-ui'], { mutate: m => { const n = node(m, /^Step 1/); n.component.variant.Tone = 'Yellow'; n.fills = [{ type: 'SOLID', hex: T.brand.yellow.hex, opacity: 1 }]; n.strokes = []; n.markHex = T.brand.yellow.hex; n.texts[0].fillHex = T.brand.ink.hex; n.texts[0].surfaceHex = T.brand.yellow.hex; } }));
+  for (const id of ['contrast', 'grayscale']) assert.ok(!failedIds(r).includes(id), `${id} should not fail for a solo Yellow mark; failed: ${failedIds(r).join(', ')}`);
+  assert.ok(r.humanReview.some(h => h.id === 'solo-legibility' && /no halo/.test(h.reason)), 'a person confirms a halo-less Yellow mark reads');
+});
+await test('tone colors: Paper keeps its Ink halo, Yellow has none', () => {
+  assert.equal(toneColors(T, 'Paper').halo, T.brand.ink.hex.toUpperCase());
+  assert.equal(toneColors(T, 'Yellow').halo, null);
 });
 await reject('white type on a Yellow mark', 'light-ui', m => { const n = node(m, /^Step 1/); n.component.variant.Tone = 'Yellow'; n.fills = [{ type: 'SOLID', hex: T.brand.yellow.hex, opacity: 1 }]; n.markHex = T.brand.yellow.hex; n.texts[0].fillHex = T.brand.paper.hex; n.texts[0].surfaceHex = T.brand.yellow.hex; }, ['contrast']);
 await test('rejects: a tone used on a region its contract does not list (data-driven: Yellow limited to dark, then placed on light)', () => {
