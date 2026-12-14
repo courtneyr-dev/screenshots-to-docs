@@ -108,6 +108,12 @@ The dashboard is in 438 of the 1,003 image references on docs.pantheon.io, more 
    (`dashboard.pantheon.io/workspace/<workspaceId>/home`) and, for site shots, `params.siteId` from a site's
    URL (`…/cms-site/<siteId>/…`). Pick a site that isn't frozen: a frozen site's pages redirect to a
    "frozen" notice. `params.env` picks the environment (default `dev`).
+
+   No IDs yet? With Terminus logged in, run `terminus org:list`, then
+   `terminus org:site:list <org> --fields=id,name,frozen,plan_name`, and use a non-frozen Sandbox site in a
+   test org. Check the IDs by opening `dashboard.pantheon.io/workspace/<id>/home` in the dedicated Chrome
+   before you capture. (Unverified: whether an org ID always equals the dashboard `workspaceId`.)
+
 3. Start the dedicated Chrome with `node scripts/chrome.mjs --config <file>` and sign in through Pantheon's
    single sign-on.
 4. Capture with `briefs/pantheon-dashboard.json`:
@@ -150,7 +156,9 @@ The other tabs follow the same pattern: `merge`, `errors`, `security`, `newrelic
 Insights, Autopilot, Edge, Support, and Billing are under `/workspace/<workspaceId>/`.
 
 The preset hides the maintenance and warning banners, toast notifications, and the support chat. It leaves in
-the "Upgrade to Next Generation GCDN" callout on site pages, which has no stable selector. The dashboard's
+the "Upgrade to Next Generation GCDN" callout on site pages, which has no stable selector. To capture just that
+callout, run `node scripts/capture.mjs --brief briefs/pantheon-dashboard.json --config <file> --only site-code`;
+a copy of the preset is only needed if that shot lacks the callout, because presets add CSS and can't un-hide. The dashboard's
 header offers "Try the new dashboard"; these routes and checks are for the current one, and a switch to the
 new one means checking them again.
 
