@@ -92,7 +92,7 @@ Pass a per-run change with `--set key=value` instead of editing the saved file. 
 3. Which page is being edited? Each shot deep-links to it (`<baseUrl>/p1<pagePath>`); the editor's page selector must show it.
 4. Which block should shots 3 and 4 select? (Optional; without one, those shots are skipped and reported.)
 5. Which Chrome profile directory and debugging port? (Outside every repository; a free port.)
-6. Which Figma file, and how should run IDs and page names look? Take these from the saved config; ask only if they are unset. Whether to use Figma is never a question (see "Always do, without asking").
+6. Which Figma file, and how should run IDs and page names look? Take these from the saved config; ask only if they are unset. For the `pantheon-dashboard` preset, find `workspaceId` and `siteId` with Terminus first (`docs/how-to/capture-pantheon-products.md`, step 2) and ask the person only to sign in. Whether to use Figma is never a question (see "Always do, without asking").
 7. Where does the handoff note go, and in which format?
 8. Which release or change is this for? (It goes in the handoff note.)
 
