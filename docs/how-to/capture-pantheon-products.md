@@ -113,6 +113,7 @@ The dashboard is in 438 of the 1,003 image references on docs.pantheon.io, more 
    `terminus org:site:list <org> --fields=id,name,frozen,plan_name`, and use a non-frozen Sandbox site in a
    test org. Check the IDs by opening `dashboard.pantheon.io/workspace/<id>/home` in the dedicated Chrome
    before you capture. (Unverified: whether an org ID always equals the dashboard `workspaceId`.)
+
 3. Start the dedicated Chrome with `node scripts/chrome.mjs --config <file>` and sign in through Pantheon's
    single sign-on.
 4. Capture with `briefs/pantheon-dashboard.json`:
