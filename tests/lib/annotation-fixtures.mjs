@@ -138,7 +138,7 @@ export function outline(target, o = {}) {
     role: 'outline',
     node: {
       id: nid(), name: o.name || 'Highlight', type: 'INSTANCE', bbox: box, visible: true, opacity: 1,
-      component: comp('Highlight box', { Style: o.style || 'Solid', Tone: tone }), fills: [], strokes: [solid(c.fill), ...(c.halo ? [solid(c.halo)] : [])], markHex: c.fill, strokeMax: T.metrics.strokePx,
+      component: comp('Highlight box', { Style: o.style || 'Solid', Tone: tone }), fills: [], strokes: [solid(c.fill), ...(c.halo ? [solid(c.halo)] : [])], markHex: c.fill, strokeMax: c.halo ? T.metrics.strokePx : T.metrics.strokeSoloPx,
       target: { bbox: target, ...(o.selector ? { selector: o.selector } : {}) },
     },
     paint(cv, k) { if (c.halo) cv.frame(box[0] * k, box[1] * k, box[2] * k, box[3] * k, T.metrics.haloStrokePx * k, c.halo); cv.frame((box[0] + 3) * k, (box[1] + 3) * k, (box[2] - 6) * k, (box[3] - 6) * k, T.metrics.strokePx * k, c.fill); },
@@ -149,7 +149,7 @@ export function arrow(box, target, o = {}) {
   const tone = o.tone || 'Ink', c = toneColors(T, tone);
   return {
     role: 'arrow',
-    node: { id: nid(), name: o.name || 'Arrow', type: 'INSTANCE', bbox: box, visible: true, opacity: 1, component: comp('Arrow', { Shape: 'Straight', Head: 'End', Tone: tone }), fills: [], strokes: [solid(c.fill), ...(c.halo ? [solid(c.halo)] : [])], markHex: c.fill, strokeMax: T.metrics.strokePx, target: { bbox: target } },
+    node: { id: nid(), name: o.name || 'Arrow', type: 'INSTANCE', bbox: box, visible: true, opacity: 1, component: comp('Arrow', { Shape: 'Straight', Head: 'End', Tone: tone }), fills: [], strokes: [solid(c.fill), ...(c.halo ? [solid(c.halo)] : [])], markHex: c.fill, strokeMax: c.halo ? T.metrics.strokePx : T.metrics.strokeSoloPx, target: { bbox: target } },
     paint(cv, k) { cv.rect(box[0] * k, (box[1] + box[3] / 2 - 3) * k, box[2] * k, 6 * k, c.fill); },
   };
 }

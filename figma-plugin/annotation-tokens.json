@@ -295,6 +295,7 @@
   "metrics": {
     "referenceFrameWidth": 1440,
     "strokePx": 6,
+    "strokeSoloPx": 10,
     "haloStrokePx": 12,
     "haloOutlinePx": 3,
     "badgePx": {
@@ -471,6 +472,14 @@
             "name": "size/stroke",
             "type": "FLOAT",
             "metric": "strokePx",
+            "scopes": [
+              "STROKE_FLOAT"
+            ]
+          },
+          {
+            "name": "size/stroke-solo",
+            "type": "FLOAT",
+            "metric": "strokeSoloPx",
             "scopes": [
               "STROKE_FLOAT"
             ]

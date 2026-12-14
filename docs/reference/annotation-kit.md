@@ -91,7 +91,7 @@ A single component.
 The canonical contract is `figma-plugin/annotation-tokens.json`. Everything below is generated from it by `npm run build:figma-plugin`, and CI fails when this page is stale. Change a value there, run the build, rebuild the kit in Figma with the plugin, and re-annotate: the verifier rejects annotations made with an older kit.
 
 - Schema version 1.
-- Identity hash (SHA-256 of the canonical JSON): `920bcf6e62e28b90aee301713735d949938cc9cbaa30ccb371b9e3fe907955b5`
+- Identity hash (SHA-256 of the canonical JSON): `0f6bc5e99df77905b3f421c4ca3022c6601e29571e481d2805f891a18c4df1ff`
 - The plugin stamps this hash on the Figma file and on every kit component. The extraction reads it back, and `record-annotation.mjs` compares it with this repository.
 
 ### Annotation components
@@ -138,7 +138,7 @@ Rules: text 4.5:1, or 3:1 for large text (24 px, or 18.67 px bold). A mark reach
 
 ### Strokes, spacing, and size
 
-- Strokes are authored for a 1440 px wide frame: 6 px mark stroke, 12 px halo stroke, 3 px halo outline. Strokes are authored for a 1440 px wide frame. At the docs display width a stroke must still render at 2 px or more, so on a wider frame the stroke scales up by frameWidth / displayWidth.
+- Strokes are authored for a 1440 px wide frame: 6 px mark stroke (10 px for a solo tone such as Yellow), 12 px halo stroke, 3 px halo outline. Strokes are authored for a 1440 px wide frame. At the docs display width a stroke must still render at 2 px or more, so on a wider frame the stroke scales up by frameWidth / displayWidth.
 - Strokes and arrowheads: square caps and miter joins; The kit Arrow component's head (Head=End, or Both for ranges). It is not redrawn per run.
 - Badges: S 32 px, M 48 px, L 64 px. Label padding 16 by 8 px; corner radius 8 px (labels) and 8 px (outlines).
 - Minimum rendered size at the 800 px docs width: 12 px label text, 10 px numerals, 12 px body text, 2 px strokes. Rendered size is the authored size times min(1, docsColumnWidthPx / frameWidth). Export at 2x.
@@ -161,6 +161,7 @@ Collection **Annotation**, created by the plugin from the tokens. Color variable
 - `color/do`: ink #000000
 - `color/dont`: paper #FFFFFF
 - `size/stroke`: 6
+- `size/stroke-solo`: 10
 - `size/halo-line`: 12
 - `size/halo`: 3
 - `size/badge`: 48

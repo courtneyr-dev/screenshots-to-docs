@@ -489,7 +489,7 @@ export function verifyAnnotation(input) {
 
   // ---- bounds, clipping, overflow
   const solo = x => !!t.tones[x.tone]?.solo;
-  const outsetOf = x => (solo(x) ? (['outline', 'arrow'].includes(x.role) ? metric(t, 'strokePx') / 2 : 0) : ['marker', 'label'].includes(x.role) ? metric(t, 'haloOutlinePx') : ['outline', 'arrow'].includes(x.role) ? metric(t, 'haloStrokePx') / 2 : 0);
+  const outsetOf = x => (solo(x) ? (['outline', 'arrow'].includes(x.role) ? metric(t, 'strokeSoloPx') / 2 : 0) : ['marker', 'label'].includes(x.role) ? metric(t, 'haloOutlinePx') : ['outline', 'arrow'].includes(x.role) ? metric(t, 'haloStrokePx') / 2 : 0);
   {
     const p = [];
     for (const x of marks) {
@@ -530,7 +530,7 @@ export function verifyAnnotation(input) {
     // overlay has no stroke, so both edges are its bbox.
     const gapPx = metric(t, 'outlineGapPx');
     const boxes = marks.filter(x => ['outline', 'highlight'].includes(x.role));
-    const innerOf = x => (x.role === 'outline' ? grow(x.bbox, -metric(t, solo(x) ? 'strokePx' : 'haloStrokePx') / 2) : x.bbox);
+    const innerOf = x => (x.role === 'outline' ? grow(x.bbox, -metric(t, solo(x) ? 'strokeSoloPx' : 'haloStrokePx') / 2) : x.bbox);
     const clearance = (outer, inner) => Math.min(inner[0] - outer[0], inner[1] - outer[1], outer[0] + outer[2] - (inner[0] + inner[2]), outer[1] + outer[3] - (inner[1] + inner[3]));
     const centerIn = (b, r) => { const cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; return cx > r[0] && cx < r[0] + r[2] && cy > r[1] && cy < r[1] + r[3]; };
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -830,7 +830,7 @@ export function docBlock(t = loadTokens()) {
     `- Labels and headings: ${t.typography.label.family} ${t.typography.label.style}. Body text: ${t.typography.body.family} ${t.typography.body.style}. Not allowed: ${t.typography.disallowed.join(', ')}.`,
     `- Fallback: ${t.typography.fallbackBehavior}`, '',
     '### Strokes, spacing, and size', '',
-    `- Strokes are authored for a ${t.metrics.referenceFrameWidth} px wide frame: ${t.metrics.strokePx} px mark stroke, ${t.metrics.haloStrokePx} px halo stroke, ${t.metrics.haloOutlinePx} px halo outline. ${t.metrics.strokeRule}`,
+    `- Strokes are authored for a ${t.metrics.referenceFrameWidth} px wide frame: ${t.metrics.strokePx} px mark stroke (${t.metrics.strokeSoloPx} px for a solo tone such as Yellow), ${t.metrics.haloStrokePx} px halo stroke, ${t.metrics.haloOutlinePx} px halo outline. ${t.metrics.strokeRule}`,
     `- Strokes and arrowheads: ${t.styles.arrow.strokeCap.toLowerCase()} caps and ${t.styles.arrow.strokeJoin.toLowerCase()} joins; ${t.styles.arrow.head}`,
     `- Badges: ${Object.entries(t.metrics.badgePx).map(([k, v]) => `${k} ${v} px`).join(', ')}. Label padding ${t.metrics.labelPaddingPx.x} by ${t.metrics.labelPaddingPx.y} px; corner radius ${t.metrics.cornerRadiusPx.label} px (labels) and ${t.metrics.cornerRadiusPx.highlight} px (outlines).`,
     `- Minimum rendered size at the ${t.display.docsColumnWidthPx} px docs width: ${t.display.minRenderedTextPx.label} px label text, ${t.display.minRenderedTextPx.numeral} px numerals, ${t.display.minRenderedTextPx.body} px body text, ${t.display.minRenderedStrokePx} px strokes. ${t.display.note} Export at ${t.display.exportScale}x.`,
