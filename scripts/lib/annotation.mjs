@@ -637,7 +637,7 @@ export function verifyAnnotation(input) {
       if (x.role === 'highlight') continue;
       const fill = x.n.markHex || (x.role === 'outline' || x.role === 'arrow' ? (x.n.strokes?.[0]?.hex || x.n.fills?.[0]?.hex) : (x.n.fills?.[0]?.hex || x.n.strokes?.[0]?.hex));
       if (!fill) continue;
-      const halo = roleHex(t, 'halo');
+      const halo = toneColors(t, x.tone)?.halo || roleHex(t, 'halo');
       const around = surroundLuminance(clean.png, [x.bbox[0] * px, x.bbox[1] * py, x.bbox[2] * px, x.bbox[3] * py], 8 * px);
       if (!around.length) continue;
       const worst = around.map(L => {

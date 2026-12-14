@@ -524,6 +524,10 @@ await test('regression, fixed: translations-sync-1 without box 3 or the Redact l
   }));
   assert.equal(r.status, 'pass', JSON.stringify(r.checks.filter(c => c.status === 'fail')));
 });
+await test('a Yellow mark in its Ink halo passes contrast and grayscale on a light screenshot', () => {
+  const r = verifyAnnotation(inputFor(F['light-ui'], { mutate: m => { const n = node(m, /^Step 1/); n.component.variant.Tone = 'Yellow'; n.fills = [{ type: 'SOLID', hex: T.brand.yellow.hex, opacity: 1 }]; n.strokes = [{ type: 'SOLID', hex: T.brand.ink.hex, opacity: 1 }]; n.markHex = T.brand.yellow.hex; n.texts[0].fillHex = T.brand.ink.hex; n.texts[0].surfaceHex = T.brand.yellow.hex; } }));
+  for (const id of ['contrast', 'grayscale']) assert.ok(!failedIds(r).includes(id), `${id} should pass for Yellow in an Ink halo; failed: ${failedIds(r).join(', ')}`);
+});
 await reject('white type on a Yellow mark', 'light-ui', m => { const n = node(m, /^Step 1/); n.component.variant.Tone = 'Yellow'; n.fills = [{ type: 'SOLID', hex: T.brand.yellow.hex, opacity: 1 }]; n.markHex = T.brand.yellow.hex; n.texts[0].fillHex = T.brand.paper.hex; n.texts[0].surfaceHex = T.brand.yellow.hex; }, ['contrast']);
 await test('rejects: a tone used on a region its contract does not list (data-driven: Yellow limited to dark, then placed on light)', () => {
   const only = clone(T); only.tones.Yellow.backgrounds = ['dark'];
