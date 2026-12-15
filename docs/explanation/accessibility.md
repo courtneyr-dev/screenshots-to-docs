@@ -25,8 +25,10 @@ alt text into each image it replaces, so a release swap also repairs missing alt
 ## Marks stay readable on any background
 
 Every Ink mark carries a Paper halo, so it stays visible on the dark parts of the editor as well as on white
-panels. A Yellow mark (the brand Yellow, #FFCA28) sits in an Ink halo with Ink text: Yellow alone is 1.5:1 on
-white, and white type on Yellow is 1.5:1 too, so the brand never sets it. Do and Don't markers are Ink and
+panels. A Yellow mark (the brand Yellow, #FFCA28) stands alone, with no halo, and carries Ink text. Yellow is
+1.5:1 on white, so it can't meet 3:1 against a light screenshot by itself: the verifier asks a person to
+confirm it reads, and the numeral and the alt text carry the step without the color. White type on Yellow is
+1.5:1 too, so the brand never sets it. Do and Don't markers are Ink and
 Paper and carry a check and a cross, so the meaning doesn't depend on color alone.
 
 These aren't left to the person annotating. `record-annotation.mjs` measures the clean screenshot beside

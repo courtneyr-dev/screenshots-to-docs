@@ -45,10 +45,10 @@ export function metric(t, path) {
   return path.split('.').reduce((o, k) => o?.[k], t.metrics);
 }
 
-/** Resolved colors of a tone: { fill, text, halo } as upper-case hex. */
+/** Resolved colors of a tone: { fill, text, halo } as upper-case hex. A solo tone (Yellow) has no halo: halo is null. */
 export function toneColors(t, tone) {
   const d = t.tones[tone];
-  return d ? { fill: roleHex(t, d.fill), text: roleHex(t, d.text), halo: roleHex(t, d.halo) } : null;
+  return d ? { fill: roleHex(t, d.fill), text: roleHex(t, d.text), halo: d.halo ? roleHex(t, d.halo) : null } : null;
 }
 
 /** Every color an annotation may use: the roles, plus Paper. */
@@ -488,7 +488,8 @@ export function verifyAnnotation(input) {
   }
 
   // ---- bounds, clipping, overflow
-  const outsetOf = x => (['marker', 'label'].includes(x.role) ? metric(t, 'haloOutlinePx') : ['outline', 'arrow'].includes(x.role) ? metric(t, 'haloStrokePx') / 2 : 0);
+  const solo = x => !!t.tones[x.tone]?.solo;
+  const outsetOf = x => (solo(x) ? (['outline', 'arrow'].includes(x.role) ? metric(t, 'strokeSoloPx') / 2 : 0) : ['marker', 'label'].includes(x.role) ? metric(t, 'haloOutlinePx') : ['outline', 'arrow'].includes(x.role) ? metric(t, 'haloStrokePx') / 2 : 0);
   {
     const p = [];
     for (const x of marks) {
@@ -529,7 +530,7 @@ export function verifyAnnotation(input) {
     // overlay has no stroke, so both edges are its bbox.
     const gapPx = metric(t, 'outlineGapPx');
     const boxes = marks.filter(x => ['outline', 'highlight'].includes(x.role));
-    const innerOf = x => (x.role === 'outline' ? grow(x.bbox, -metric(t, 'haloStrokePx') / 2) : x.bbox);
+    const innerOf = x => (x.role === 'outline' ? grow(x.bbox, -metric(t, solo(x) ? 'strokeSoloPx' : 'haloStrokePx') / 2) : x.bbox);
     const clearance = (outer, inner) => Math.min(inner[0] - outer[0], inner[1] - outer[1], outer[0] + outer[2] - (inner[0] + inner[2]), outer[1] + outer[3] - (inner[1] + inner[3]));
     const centerIn = (b, r) => { const cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; return cx > r[0] && cx < r[0] + r[2] && cy > r[1] && cy < r[1] + r[3]; };
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -637,18 +638,22 @@ export function verifyAnnotation(input) {
       if (x.role === 'highlight') continue;
       const fill = x.n.markHex || (x.role === 'outline' || x.role === 'arrow' ? (x.n.strokes?.[0]?.hex || x.n.fills?.[0]?.hex) : (x.n.fills?.[0]?.hex || x.n.strokes?.[0]?.hex));
       if (!fill) continue;
-      const halo = roleHex(t, 'halo');
+      const tc = toneColors(t, x.tone);
+      const isSolo = !!t.tones[x.tone]?.solo;
+      const halo = isSolo ? null : (tc?.halo || roleHex(t, 'halo'));
       const around = surroundLuminance(clean.png, [x.bbox[0] * px, x.bbox[1] * py, x.bbox[2] * px, x.bbox[3] * py], 8 * px);
       if (!around.length) continue;
-      const worst = around.map(L => {
-        const viaFill = contrastL(luminance(fill), L);
-        const viaHalo = Math.min(contrastL(luminance(halo), L), contrast(fill, halo));
-        return Math.max(viaFill, viaHalo);
-      }).reduce((a, b) => Math.min(a, b), Infinity);
-      if (worst < t.contrast.graphicalObject) p.push(`"${x.n.name}" reaches only ${round2(worst)}:1 against the screenshot beside it; needs ${t.contrast.graphicalObject}:1 through its fill or its halo`);
-      const gFill = grayOf(fill), gHalo = grayOf(halo);
-      const gWorst = around.map(L => Math.max(contrastL(luminance(gFill), L), Math.min(contrastL(luminance(gHalo), L), contrast(gFill, gHalo)))).reduce((a, b) => Math.min(a, b), Infinity);
-      if (gWorst < t.contrast.graphicalObject) g.push(`"${x.n.name}" drops to ${round2(gWorst)}:1 in grayscale; it must stay distinguishable without its hue`);
+      const via = (f, L) => Math.max(contrastL(luminance(f), L), halo ? Math.min(contrastL(luminance(halo), L), contrast(f, halo)) : 0);
+      const worst = around.map(L => via(fill, L)).reduce((a, b) => Math.min(a, b), Infinity);
+      const gFill = grayOf(fill);
+      const gWorst = around.map(L => via(gFill, L)).reduce((a, b) => Math.min(a, b), Infinity);
+      if (isSolo) {
+        // A solo tone has no halo, so it can't reach 3:1 on a light region by design. A person confirms it reads.
+        if (worst < t.contrast.graphicalObject || gWorst < t.contrast.graphicalObject) review('solo-legibility', `"${x.n.name}" is a ${x.tone} mark with no halo and reaches ${round2(worst)}:1 against the screenshot beside it (${round2(gWorst)}:1 in grayscale; the standard is ${t.contrast.graphicalObject}:1). Open the export and confirm it is easy to see, and that the numeral and the alt text carry the step without the color`);
+      } else {
+        if (worst < t.contrast.graphicalObject) p.push(`"${x.n.name}" reaches only ${round2(worst)}:1 against the screenshot beside it; needs ${t.contrast.graphicalObject}:1 through its fill or its halo`);
+        if (gWorst < t.contrast.graphicalObject) g.push(`"${x.n.name}" drops to ${round2(gWorst)}:1 in grayscale; it must stay distinguishable without its hue`);
+      }
       const mean = around.reduce((a, b) => a + b, 0) / around.length;
       const klass = Math.min(...around) >= t.backgroundVariants.classify.lightMinLuminance ? 'light' : Math.max(...around) < t.backgroundVariants.classify.lightMinLuminance ? 'dark' : 'mixed';
       x.background = klass;
@@ -795,6 +800,7 @@ export const HUMAN_REVIEW_DOCS = {
   'target-geometry': 'A target has a selector but no bounding box, so its position was not checked.',
   'text-fit': "Text is close to its box width. The overflow check is an estimate, because Figma doesn't expose measured overflow.",
   'font-fallback': 'Labels use the contract\'s label fallback font because the label font was unavailable when the kit was built. Only a contract that lists a fallback raises this.',
+  'solo-legibility': 'A Yellow mark has no halo, so on a light screenshot it falls short of 3:1 by design. Open the export and confirm the mark is easy to see; the numeral and the alt text must carry the step without the color.',
   'yellow-budget': 'A Yellow mark is in the frame. Yellow marks one focal step (its badge and its outline); confirm no other step uses it.',
   'alt-text': 'The alt text is ambiguous (generic step labels, a one-word subject, or annotation words).',
   'alt-task': 'The alt text says what the screen is and what the reader does there. Always required.',
@@ -818,13 +824,13 @@ export function docBlock(t = loadTokens()) {
     ...['primary', 'secondary', 'gray'].map(g => `- ${g[0].toUpperCase() + g.slice(1)}: ${Object.entries(t.brand).filter(([, b]) => b.group === g).map(([k, b]) => `${k} \`${b.hex}\``).join(', ')}.`), '',
     ...Object.entries(t.roles).map(([k, d]) => `- Role \`${k}\` is ${d.color} \`${t.brand[d.color].hex}\`. ${d.note}`), '',
     '### Tones and contrast', '',
-    ...Object.entries(t.tones).map(([name, d]) => { const c = toneColors(t, name); return `- **${name}**: ${c.text} text on ${c.fill} is ${r(contrast(c.text, c.fill))}:1; mark against halo ${r(contrast(c.fill, c.halo))}:1; for ${d.backgrounds.join(' and ')} screenshot regions${d.requiresShapeMarker ? `; needs a ${d.requiresShapeMarker === 'Do' ? 'check' : 'cross'} marker` : ''}.`; }), '',
-    `Rules: text ${t.contrast.textNormal}:1, or ${t.contrast.textLarge}:1 for large text (${t.contrast.largeTextMinPx} px, or ${t.contrast.largeTextMinPxBold} px bold). A mark reaches ${t.contrast.graphicalObject}:1 against the screenshot beside it through its fill or, failing that, its halo (which must itself reach ${t.contrast.markVersusHalo}:1 against the fill). Light regions are those whose mean luminance is at least ${t.backgroundVariants.classify.lightMinLuminance}. ${t.logo.policy} ${t.forbidden.note}`, '',
+    ...Object.entries(t.tones).map(([name, d]) => { const c = toneColors(t, name); return `- **${name}**: ${c.text} text on ${c.fill} is ${r(contrast(c.text, c.fill))}:1; ${c.halo ? `mark against halo ${r(contrast(c.fill, c.halo))}:1;` : 'no halo (solo; a person confirms it reads);'} for ${d.backgrounds.join(' and ')} screenshot regions${d.requiresShapeMarker ? `; needs a ${d.requiresShapeMarker === 'Do' ? 'check' : 'cross'} marker` : ''}.`; }), '',
+    `Rules: text ${t.contrast.textNormal}:1, or ${t.contrast.textLarge}:1 for large text (${t.contrast.largeTextMinPx} px, or ${t.contrast.largeTextMinPxBold} px bold). A mark reaches ${t.contrast.graphicalObject}:1 against the screenshot beside it through its fill or, failing that, its halo (which must itself reach ${t.contrast.markVersusHalo}:1 against the fill). A solo tone has no halo and is exempt from that test; the verifier asks a person to confirm it reads. Light regions are those whose mean luminance is at least ${t.backgroundVariants.classify.lightMinLuminance}. ${t.logo.policy} ${t.forbidden.note}`, '',
     '### Typography', '',
     `- Labels and headings: ${t.typography.label.family} ${t.typography.label.style}. Body text: ${t.typography.body.family} ${t.typography.body.style}. Not allowed: ${t.typography.disallowed.join(', ')}.`,
     `- Fallback: ${t.typography.fallbackBehavior}`, '',
     '### Strokes, spacing, and size', '',
-    `- Strokes are authored for a ${t.metrics.referenceFrameWidth} px wide frame: ${t.metrics.strokePx} px mark stroke, ${t.metrics.haloStrokePx} px halo stroke, ${t.metrics.haloOutlinePx} px halo outline. ${t.metrics.strokeRule}`,
+    `- Strokes are authored for a ${t.metrics.referenceFrameWidth} px wide frame: ${t.metrics.strokePx} px mark stroke (${t.metrics.strokeSoloPx} px for a solo tone such as Yellow), ${t.metrics.haloStrokePx} px halo stroke, ${t.metrics.haloOutlinePx} px halo outline. ${t.metrics.strokeRule}`,
     `- Strokes and arrowheads: ${t.styles.arrow.strokeCap.toLowerCase()} caps and ${t.styles.arrow.strokeJoin.toLowerCase()} joins; ${t.styles.arrow.head}`,
     `- Badges: ${Object.entries(t.metrics.badgePx).map(([k, v]) => `${k} ${v} px`).join(', ')}. Label padding ${t.metrics.labelPaddingPx.x} by ${t.metrics.labelPaddingPx.y} px; corner radius ${t.metrics.cornerRadiusPx.label} px (labels) and ${t.metrics.cornerRadiusPx.highlight} px (outlines).`,
     `- Minimum rendered size at the ${t.display.docsColumnWidthPx} px docs width: ${t.display.minRenderedTextPx.label} px label text, ${t.display.minRenderedTextPx.numeral} px numerals, ${t.display.minRenderedTextPx.body} px body text, ${t.display.minRenderedStrokePx} px strokes. ${t.display.note} Export at ${t.display.exportScale}x.`,

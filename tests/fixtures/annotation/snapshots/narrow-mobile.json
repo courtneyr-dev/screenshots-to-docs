@@ -4,7 +4,7 @@
     390,
     844
   ],
-  "tokens": "8bd4eea416ad",
+  "tokens": "0f6bc5e99df7",
   "nodes": [
     {
       "name": "screenshot",
@@ -153,6 +153,6 @@
   ],
   "pixels": {
     "clean": "faf701fd57e98da94f5edfdb192518932be40112e3648e16fbe6253379dc183b",
-    "export": "76b25ce626e7c4f30962030e3079f48c3ce6d22c3495a96a6f2233ba7b11549b"
+    "export": "3cdd326d13fd4e8ee5f5752897eb99b3c171f57513ed839ab5f728be7f415c0e"
   }
 }

@@ -90,11 +90,11 @@ export function badge(n, x, y, o = {}) {
     role: 'marker',
     node: {
       id: nid(), name: `Step ${n}: ${o.label || 'the control'}`, type: 'INSTANCE', bbox: [x, y, d, d], visible: true, opacity: 1,
-      component: comp('Step badge', { Tone: tone, Size: size }), fills: [solid(c.fill)], strokes: [solid(c.halo)], markHex: c.fill,
+      component: comp('Step badge', { Tone: tone, Size: size }), fills: [solid(c.fill)], strokes: c.halo ? [solid(c.halo)] : [], markHex: c.fill,
       texts: [{ ...word(String(n)), family: 'Inter', style: 'Semi Bold', size: fs, bbox: [x + d / 2 - fs * 0.33, y + d / 2 - fs / 2, fs * 0.66, fs], fillHex: c.text, surfaceHex: c.fill }],
       ...(o.target ? { target: { bbox: o.target } } : {}),
     },
-    paint(cv, k) { cv.circle((x + d / 2) * k, (y + d / 2) * k, (d / 2 + T.metrics.haloOutlinePx) * k, c.halo); cv.circle((x + d / 2) * k, (y + d / 2) * k, (d / 2) * k, c.fill); },
+    paint(cv, k) { if (c.halo) cv.circle((x + d / 2) * k, (y + d / 2) * k, (d / 2 + T.metrics.haloOutlinePx) * k, c.halo); cv.circle((x + d / 2) * k, (y + d / 2) * k, (d / 2) * k, c.fill); },
   };
 }
 
@@ -106,10 +106,10 @@ export function label(text, x, y, o = {}) {
     role: 'label',
     node: {
       id: nid(), name: o.name || `Label: ${text}`, type: 'INSTANCE', bbox: [x, y, w, h], visible: true, opacity: 1,
-      component: comp('Callout label', { Tone: tone, Pointer: 'None' }), fills: [solid(c.fill)], strokes: [solid(c.halo)], markHex: c.fill,
+      component: comp('Callout label', { Tone: tone, Pointer: 'None' }), fills: [solid(c.fill)], strokes: c.halo ? [solid(c.halo)] : [], markHex: c.fill,
       texts: [{ ...word(text), family: 'Inter', style: 'Semi Bold', size: fs, bbox: [x + 16, y + 8, w - 32, 36], fillHex: c.text, surfaceHex: c.fill }],
     },
-    paint(cv, k) { const ho = T.metrics.haloOutlinePx; cv.rect((x - ho) * k, (y - ho) * k, (w + 2 * ho) * k, (h + 2 * ho) * k, c.halo); cv.rect(x * k, y * k, w * k, h * k, c.fill); cv.rect((x + 16) * k, (y + 18) * k, (w - 32) * k, 14 * k, c.text); },
+    paint(cv, k) { const ho = T.metrics.haloOutlinePx; if (c.halo) cv.rect((x - ho) * k, (y - ho) * k, (w + 2 * ho) * k, (h + 2 * ho) * k, c.halo); cv.rect(x * k, y * k, w * k, h * k, c.fill); cv.rect((x + 16) * k, (y + 18) * k, (w - 32) * k, 14 * k, c.text); },
   };
 }
 
@@ -121,7 +121,7 @@ export function note(title, body, x, y, w, o = {}) {
     role: 'label',
     node: {
       id: nid(), name: `Note: ${title}`, type: 'INSTANCE', bbox: [x, y, w, h], visible: true, opacity: 1,
-      component: comp('Note box', { Tone: tone }), fills: [solid(c.fill)], strokes: [solid(c.halo)], markHex: c.fill,
+      component: comp('Note box', { Tone: tone }), fills: [solid(c.fill)], strokes: c.halo ? [solid(c.halo)] : [], markHex: c.fill,
       texts: [
         { characters: title, autoResize: 'WIDTH_AND_HEIGHT', truncation: 'DISABLED', family: 'Inter', style: 'Semi Bold', size: 22, bbox: [x + 16, y + 16, w - 32, 30], fillHex: c.text, surfaceHex: c.fill },
         { characters: body, autoResize: 'HEIGHT', truncation: 'DISABLED', family: 'Inter', style: 'Regular', size: 22, bbox: [x + 16, y + 52, w - 32, lines * 30], fillHex: c.text, surfaceHex: c.fill },
@@ -138,10 +138,10 @@ export function outline(target, o = {}) {
     role: 'outline',
     node: {
       id: nid(), name: o.name || 'Highlight', type: 'INSTANCE', bbox: box, visible: true, opacity: 1,
-      component: comp('Highlight box', { Style: o.style || 'Solid', Tone: tone }), fills: [], strokes: [solid(c.fill), solid(c.halo)], markHex: c.fill, strokeMax: T.metrics.strokePx,
+      component: comp('Highlight box', { Style: o.style || 'Solid', Tone: tone }), fills: [], strokes: [solid(c.fill), ...(c.halo ? [solid(c.halo)] : [])], markHex: c.fill, strokeMax: c.halo ? T.metrics.strokePx : T.metrics.strokeSoloPx,
       target: { bbox: target, ...(o.selector ? { selector: o.selector } : {}) },
     },
-    paint(cv, k) { cv.frame(box[0] * k, box[1] * k, box[2] * k, box[3] * k, T.metrics.haloStrokePx * k, c.halo); cv.frame((box[0] + 3) * k, (box[1] + 3) * k, (box[2] - 6) * k, (box[3] - 6) * k, T.metrics.strokePx * k, c.fill); },
+    paint(cv, k) { if (c.halo) cv.frame(box[0] * k, box[1] * k, box[2] * k, box[3] * k, T.metrics.haloStrokePx * k, c.halo); cv.frame((box[0] + 3) * k, (box[1] + 3) * k, (box[2] - 6) * k, (box[3] - 6) * k, T.metrics.strokePx * k, c.fill); },
   };
 }
 
@@ -149,7 +149,7 @@ export function arrow(box, target, o = {}) {
   const tone = o.tone || 'Ink', c = toneColors(T, tone);
   return {
     role: 'arrow',
-    node: { id: nid(), name: o.name || 'Arrow', type: 'INSTANCE', bbox: box, visible: true, opacity: 1, component: comp('Arrow', { Shape: 'Straight', Head: 'End', Tone: tone }), fills: [], strokes: [solid(c.fill), solid(c.halo)], markHex: c.fill, strokeMax: T.metrics.strokePx, target: { bbox: target } },
+    node: { id: nid(), name: o.name || 'Arrow', type: 'INSTANCE', bbox: box, visible: true, opacity: 1, component: comp('Arrow', { Shape: 'Straight', Head: 'End', Tone: tone }), fills: [], strokes: [solid(c.fill), ...(c.halo ? [solid(c.halo)] : [])], markHex: c.fill, strokeMax: c.halo ? T.metrics.strokePx : T.metrics.strokeSoloPx, target: { bbox: target } },
     paint(cv, k) { cv.rect(box[0] * k, (box[1] + box[3] / 2 - 3) * k, box[2] * k, 6 * k, c.fill); },
   };
 }
@@ -171,7 +171,7 @@ export function dim(box) {
 
 export function doDont(kind, x, y) {
   const tone = kind, c = toneColors(T, tone);
-  return { role: 'label', node: { id: nid(), name: `${kind} marker`, type: 'INSTANCE', bbox: [x, y, 96, 52], visible: true, opacity: 1, component: comp('Do / Dont marker', { Kind: kind }), fills: [solid(c.fill)], strokes: [solid(c.halo)], markHex: c.fill, texts: [{ ...word(kind === 'Do' ? 'Do' : "Don't"), family: 'Inter', style: 'Semi Bold', size: 22, bbox: [x + 16, y + 10, 64, 30], fillHex: c.text, surfaceHex: c.fill }] }, paint(cv, k) { cv.rect(x * k, y * k, 96 * k, 52 * k, c.fill); } };
+  return { role: 'label', node: { id: nid(), name: `${kind} marker`, type: 'INSTANCE', bbox: [x, y, 96, 52], visible: true, opacity: 1, component: comp('Do / Dont marker', { Kind: kind }), fills: [solid(c.fill)], strokes: c.halo ? [solid(c.halo)] : [], markHex: c.fill, texts: [{ ...word(kind === 'Do' ? 'Do' : "Don't"), family: 'Inter', style: 'Semi Bold', size: 22, bbox: [x + 16, y + 10, 64, 30], fillHex: c.text, surfaceHex: c.fill }] }, paint(cv, k) { cv.rect(x * k, y * k, 96 * k, 52 * k, c.fill); } };
 }
 
 // ---------------------------------------------------------------- fixtures
