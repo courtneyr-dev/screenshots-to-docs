@@ -41,7 +41,7 @@ One contract, `figma-plugin/annotation-tokens.json`, defines the colors, fonts, 
 
 ## What this skill does not do
 
-- It doesn't capture the published site. The page path shown in the editor header is the page being edited, not a route to visit.
+- It doesn't capture the published site. The page path shown in the editor header is the page being edited, not a route to visit. To audit already-published screenshots (inventory, alt text, kit colors), use `references/published-audit.md`; that audit is read-only and needs no config, Chrome profile, or Figma.
 - It doesn't sign in for anyone. A person completes Google sign-in in a browser window; the harness never sees credentials.
 - It doesn't publish to the P1 docs. A release can swap images and alt text into Google Docs from a commit-pinned manifest with an Apps Script, and a person still clicks Publish in Content Publisher (`references/release-swap.md`, built and tested against mocks; the live run is pending). Otherwise the handoff is manual (`references/docs-handoff.md`).
 - It doesn't create true Figma version-history entries. One page per run is the convention; a person saves a Figma version by hand if the history must show it.

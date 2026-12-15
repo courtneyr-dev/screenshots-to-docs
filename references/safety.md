@@ -39,6 +39,8 @@ The capture uses a real signed-in browser session on a real P1 site. These rules
 
 A hosted P1 dev site behind a Cloudflare browser challenge serves headless Chrome a "Performing security verification" page with HTTP 403, even when `curl` gets 200. The harness detects this (`__cf_chl` URL token, `cf-mitigated` header, challenge text, plain 403), saves no PNG, and exits 1.
 
+Challenge behavior varies by client. On 2026-12-14, `curl` got 403 on docs.p1.pantheon.io while the built-in browser pane loaded it. Before reporting a public origin as blocked, load it once in the built-in browser pane (read-only). If the pane also shows a challenge, stop and report it; never bypass it.
+
 Don't work around it: no user-agent spoofing, challenge solving, or stealth plugins. Use a local production build, a Multidev URL without the challenge, or a narrowly scoped WAF exception that the site owner adds.
 
 ## Fail-closed checks
