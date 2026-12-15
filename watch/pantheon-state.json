@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-12T13:21:59.414Z",
+  "checked_at": "2026-12-15T13:25:07.082Z",
   "products": {
     "content-publisher-drupal": "1.0.5",
     "terminus": "4.3.5",
@@ -33,13 +33,13 @@
     "content-publisher-php-sdk": "1.1.2",
     "content-publisher-browser-sdk": "5.3.0",
     "customer-secrets-php-sdk": "1.0.3",
-    "nextjs-cache-handler": "0.14.1",
+    "nextjs-cache-handler": "0.14.2",
     "pantheon-secrets-js": "0.0.2",
     "create-p1-starter-kit": "0.33.0"
   },
   "feeds": {
     "pantheon-release-notes": {
-      "last": "2026-12-08T19:00:00.000Z"
+      "last": "2026-12-14T18:06:20.000Z"
     }
   }
 }
