@@ -75,8 +75,12 @@ the old colors.
 7. **Give marks room.** Keep 3 px of clear space between the outer edges of two Highlight boxes, halo
    included. A box drawn inside another box clears the outer box's inner stroke edge by 3 px. A Step badge
    sits wholly inside a box or clear of its stroke, and wholly on one surface of the screenshot: never half
-   on a dialog and half on the dimmed backdrop.
-8. When the UI didn't change since the last release, copy last release's annotated frame and swap in the new
+   on a dialog and half on the dimmed backdrop. Put badges in the margin beside their element when there's
+   room, clear of the image edge. Declare text, the selected tab, and state badges near a mark as `keepClear`
+   regions so the verifier fails any mark that covers them.
+8. **Number only what the text names.** Every Step badge matches a "(N)" in the article text. A badge with
+   no matching text gets cut.
+9. When the UI didn't change since the last release, copy last release's annotated frame and swap in the new
    image, then check the new image is the faked or pixelated capture.
 
 Which mark to use for what: [Annotation kit](../reference/annotation-kit.html).

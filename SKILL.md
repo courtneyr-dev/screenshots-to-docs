@@ -61,7 +61,7 @@ Details and reasons are in `references/safety.md`.
 ## Terms
 
 - **Workstream:** an isolated line of work on a P1 site. Every site has a default workstream, and the editor's selector lists the rest. No workstream is assumed: the person names the one to show, for each run.
-- **Button wording differs by workstream.** The editor shows a **Publish** button on some workstreams and **Review** on others. Read what your editor shows; don't assume.
+- **Button wording differs by workstream, page state, and editor version.** The editor shows a **Publish** button on some workstreams and **Review** or **Go live** on others. Read what your editor shows; don't assume.
 - **Run:** one capture of the full brief. Its run ID comes from `figma.runIdPattern` (default `<topic>-<YYYYMMDD>-<HHmm>`), from the report's `capturedAt`.
 
 ## Prerequisites
@@ -88,7 +88,7 @@ Look for a saved config first: `<preset>.config.json` in the repository folder (
 Pass a per-run change with `--set key=value` instead of editing the saved file. With no saved config, ask the full list and write one. Ask, then confirm with the P1 MCP (`list_sites`, `list_branches`, `list_documents`, `get_document`):
 
 1. Which P1 base URL? If it isn't running, the person starts it in their own terminal.
-2. Which project and workstream should the screenshots show? Choose them for this run.
+2. Which project and workstream should the screenshots show? Choose them for this run. For a general editor page, show the default workstream, the standard published state. Show another workstream only when the doc covers workstream behavior, such as a review before going live.
 3. Which page is being edited? Each shot deep-links to it (`<baseUrl>/p1<pagePath>`); the editor's page selector must show it.
 4. Which block should shots 3 and 4 select? (Optional; without one, those shots are skipped and reported.)
 5. Which Chrome profile directory and debugging port? (Outside every repository; a free port.)
