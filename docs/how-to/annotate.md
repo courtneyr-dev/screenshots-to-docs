@@ -45,6 +45,7 @@ the old colors.
 2. Open the Assets panel (**Option+2**) and drag marks onto the image:
 
    - **Highlight box** over the area the step is about. Resize it with the corner handles; never fill it.
+   - **Cursor** only when the reader has to find what to click, such as one icon in a toolbar. Put its tip on the target, and grow the Highlight box until the cursor clears the box's line. With nothing to click, leave it out.
      When the target is one icon inside a dark toolbar, outline the whole toolbar, outside its edge: a box
      on the icon alone crosses the toolbar's edge and separators.
    - **Step badge** next to each area, numbered in reading order.
