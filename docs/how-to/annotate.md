@@ -45,6 +45,8 @@ the old colors.
 2. Open the Assets panel (**Option+2**) and drag marks onto the image:
 
    - **Highlight box** over the area the step is about. Resize it with the corner handles; never fill it.
+     When the target is one icon inside a dark toolbar, outline the whole toolbar, outside its edge: a box
+     on the icon alone crosses the toolbar's edge and separators.
    - **Step badge** next to each area, numbered in reading order.
    - **Callout label** when the UI element needs its name on the image.
 
