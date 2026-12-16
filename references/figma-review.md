@@ -66,3 +66,9 @@ Use the Annotation kit for every mark. The kit components and the `Annotation` v
 - Mark callouts with numbers and keep the wording in the handoff note (`docs-handoff.md`).
 - Note any UI state that changed since the previous run.
 - Don't delete earlier run pages; they are the record of what the UI looked like at each release.
+
+## Figma API notes from the PCC-4443 run (2026-12-15)
+
+- **Don't resize a kit-style SVG component instance.** `createNodeFromSvg` frames scale their contents when you resize the raw frame. After `createComponentFromNode` and `createInstance`, `instance.resize()` clips the drawing instead (an 830 by 1000 cursor resized to 53 by 64 rendered as a gray rectangle). Author the SVG at its final `width` and `height` with the original `viewBox`, then componentize.
+- **A kit Highlight box resizes cleanly.** Its `mark` child has stretch constraints, so `instance.resize(w, h)` redraws it. Use that to keep a Yellow click cursor's rings off a Yellow stroke.
+- **Exports:** see "Export through the Figma MCP at 2x" in `docs/how-to/export-and-hand-off.md`.

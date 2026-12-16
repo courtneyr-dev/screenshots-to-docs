@@ -546,6 +546,28 @@ await test('a Yellow mark raises the yellow-budget review item; an Ink-only fram
   assert.ok(verify('dark-ui').humanReview.some(h => h.id === 'yellow-budget'));
   assert.ok(!verify('light-ui').humanReview.some(h => h.id === 'yellow-budget'));
 });
+const clickCursorOn = (m, at) => {
+  const box = m.nodes.find(n => n.component?.set === 'Highlight box');
+  box.component.variant.Tone = 'Yellow'; box.fills = []; box.strokes = [{ type: 'SOLID', hex: T.brand.yellow.hex, opacity: 1 }]; box.markHex = T.brand.yellow.hex;
+  const cc = JSON.parse(JSON.stringify(box));
+  cc.id = '99:8'; cc.name = 'Click cursor: the pointer'; cc.component.set = 'Click cursor'; cc.component.name = 'Click cursor'; cc.component.variant = {}; cc.target = undefined;
+  cc.bbox = at(box.bbox); m.nodes.push(cc);
+  return { box, cc };
+};
+const collisionDetail = r => JSON.stringify(r.checks.find(c => c.id === 'collisions') || {});
+await test('Yellow never touches Yellow: Click cursor rings on a Yellow box stroke fail collisions; inside or clear passes that rule', () => {
+  const run = at => verifyAnnotation(inputFor(F['light-ui'], { mutate: m => clickCursorOn(m, at) }));
+  const onLine = run(b => [b[0] + 40, b[1] + b[3] - 20, 66, 80]);
+  assert.match(collisionDetail(onLine), /rings touch the Yellow stroke/);
+  const inside = run(b => [b[0] + 40, b[1] + 20, 66, 80]);
+  assert.doesNotMatch(collisionDetail(inside), /rings touch the Yellow stroke/);
+  const clear = run(b => [b[0] + 40, b[1] + b[3] + 40, 66, 80]);
+  assert.doesNotMatch(collisionDetail(clear), /rings touch the Yellow stroke/);
+});
+await test('a Click cursor raises the yellow-budget review item', () => {
+  const r = verifyAnnotation(inputFor(F['light-ui'], { mutate: m => clickCursorOn(m, b => [b[0] + 40, b[1] + b[3] + 40, 66, 80]) }));
+  assert.ok(r.humanReview.some(h => h.id === 'yellow-budget'));
+});
 await reject('label text that fails AA', 'light-ui', m => { const n = node(m, /^Label: Blocks/); n.texts[0].fillHex = T.brand.ink.hex; }, ['contrast']);
 await reject('a mark that disappears on its background (and in grayscale)', 'light-ui', m => { for (const x of m.nodes) if (/^Step 1/.test(x.name)) { x.markHex = '#F0F0F8'; x.fills = [{ type: 'SOLID', hex: T.brand.paper.hex, opacity: 1 }]; } }, ['contrast']);
 await reject('text too small at the docs width', 'light-ui', m => { node(m, /^Label: Blocks/).texts[0].size = 14; }, ['display-size']);

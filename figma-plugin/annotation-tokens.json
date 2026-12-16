@@ -179,7 +179,8 @@
       "purpose": "Arrow: connects explanatory text to a target.",
       "components": [
         "Arrow",
-        "Cursor"
+        "Cursor",
+        "Click cursor"
       ]
     },
     "label": {
@@ -275,6 +276,16 @@
         "Redact"
       ],
       "note": "Replace personal data with plausible fake data in the page before capture (preferred). Otherwise pixelate each declared region in the capture itself, before it goes to Figma, and keep the unredacted original out of anything delivered. Solid boxes and blur are not allowed: a box reads as a broken screenshot, and blur can be reversed."
+    },
+    "clickCursor": {
+      "purpose": "Click cursor: a mouse pointer drawn on the capture's own pointer, with Yellow click rings at its tip.",
+      "tip": "Place the tip on the click target. The rings are the only Yellow in the component; the pointer is Paper with an Ink outline.",
+      "ringBox": {
+        "widthFraction": 0.58,
+        "heightFraction": 0.47,
+        "note": "The rings fill this top-left share of the component's box; the pointer body extends below and right of it."
+      },
+      "yellowRule": "Yellow never touches Yellow. The rings must stay wholly inside or wholly clear of every Yellow outline stroke in the frame. The pointer body may cross a line."
     }
   },
   "typography": {

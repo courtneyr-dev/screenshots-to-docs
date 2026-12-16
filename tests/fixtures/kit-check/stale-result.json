@@ -88,6 +88,11 @@
       "kits": [
         null
       ]
+    },
+    {
+      "name": "Click cursor",
+      "found": 0,
+      "kits": []
     }
   ],
   "variables": [
