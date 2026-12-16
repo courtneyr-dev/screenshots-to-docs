@@ -70,7 +70,7 @@ Details and reasons are in `references/safety.md`.
 - Node 18 or later (CI uses 20), npm, and Chrome for Testing or Google Chrome (`scripts/chrome.mjs` prints a Chrome for Testing command when one is installed). `bash scripts/setup.sh` checks them and runs `npm ci`. First time here? `references/contributor-setup.md`.
 - A P1 site running at an origin you can reach. A local production build (`next build && next start`) is best for final shots. A hosted origin behind a bot challenge won't work.
 - The P1 MCP, to look up projects, workstreams, pages, and block types.
-- Figma (always used): the Figma MCP (`use_figma`, `upload_assets`, `get_screenshot`), edit access to a design file, and its file key. Call `create_session` for the file key, and load the `figma:figma-use` skill, before the first `use_figma` call. A run uses at least three Figma calls.
+- Figma (always used): the Figma MCP (`use_figma`, `upload_assets`, `get_screenshot`), edit access to a design file, and its file key. Call `create_session` for the file key, and load the `figma:figma-use` skill, before the first `use_figma` call. Load `figma-use` alone: `figma:figma-generate-design` is for building screens from a design system, its hard gate forbids a screenshot in the deliverable, and its design-system discovery steps don't apply to placing kit instances on a screenshot (2026-12-15: it added a 38 KB read and 11 mis-tagged calls). A run uses at least three Figma calls.
 
 ## Workflow
 

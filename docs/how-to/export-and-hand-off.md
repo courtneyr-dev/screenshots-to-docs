@@ -47,12 +47,27 @@ Export each annotated frame as a 2x PNG, record its checksum, and hand it to the
 3. Commit the exported images and the inventory change to the repository that holds screenshots, in one pull
    request per release. The diff shows each old and new image.
 
-## Export through the Figma MCP past the 1024 px cap
+## Export through the Figma MCP at 2x
 
-The Figma MCP's `get_screenshot` returns at most 1024 px on the longest side. A 1100 by 700 frame at 2x is 2200
-by 1400, so it can't come back in one call. `scripts/export-frame.mjs` clones the frame, rescales the clone, cuts
-it into tiles of 1000 px or less, and stitches the tiles you download. A tile under the cap comes back at full
-resolution.
+`get_screenshot` never renders larger than the node it is given: `maxDimension` 2792 on a 1396 by 868 frame returned
+1396 by 868 (2026-12-15). For a 2x PNG in one call, clone the frame, rescale the clone, and request the clone at its
+own size:
+
+1. With `use_figma`: `const c = frame.clone(); c.name = "TEMP-2x"; c.y = frame.y + frame.height + 200; c.rescale(2); return c.id;`
+2. `get_screenshot` on that ID with `maxDimension` equal to the clone's width. A 1396 by 868 frame returned 2792 by
+   1736 (checked 2026-12-15, and 2880 by 1800 on 2026-12-14).
+3. Remove the clone with `use_figma`.
+
+Marks are vectors, so they are sharp at 2x; the screenshot underneath is only as sharp as the capture.
+
+Don't return exported bytes or base64 from `use_figma`: a return over 64000 bytes fails with "Return value exceeds the
+64000-byte limit" and the run's canvas edits aren't committed.
+
+### Fallback for very large frames: tiles
+
+Older notes say `get_screenshot` caps the longest side at 1024 px; that no longer holds, so use the 2x clone first.
+If a frame is too large for one call, `scripts/export-frame.mjs` clones the frame, rescales the clone, cuts it into
+tiles of 1000 px or less, and stitches the tiles you download. A tile under the cap comes back at full resolution.
 
 1. Write the plan code and run it with `use_figma`:
 
