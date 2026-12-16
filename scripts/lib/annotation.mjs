@@ -454,7 +454,7 @@ export function verifyAnnotation(input) {
   results('typography', typoProblems, `fonts are ${fonts.keys.join(' and ')}`);
   if (fallbackFonts) review('font-fallback', `some text uses the ${fonts.fallback} fallback because ${t.typography.label.family} was unavailable when the kit was built; rebuild the kit once it loads`);
   // Yellow is rationed: the brand spends it once per surface. The verifier can count Yellow tones; only a person can say it is one step.
-  if (marks.some(x => t.tones[x.tone]?.brandColor === 'yellow')) review('yellow-budget', 'Yellow marks one focal step: its badge and its outline. Confirm no other step in this frame uses Yellow.');
+  if (marks.some(x => t.tones[x.tone]?.brandColor === 'yellow' || x.comp === 'Click cursor')) review('yellow-budget', 'Yellow marks one focal step: its badge, its outline, and its Click cursor rings. Confirm no other step in this frame uses Yellow.');
 
   // ---- targets, numbering
   const targets = marks.map(x => x.n.target?.bbox).filter(bboxOk);
@@ -555,6 +555,19 @@ export function verifyAnnotation(input) {
       const half = (b.role === 'outline' ? (b.n.strokeMax ?? metric(t, 'strokePx')) : 0) / 2;
       const outer = grow(b.bbox, half), inner = grow(b.bbox, -half);
       if (overlapArea(mk.bbox, outer) > 0 && !contains(inner, mk.bbox)) p.push(`marker ${name(mk)} crosses the edge of ${name(b)}; place it wholly inside the ${b.role === 'outline' ? 'box' : 'overlay'} or clear of its ${b.role === 'outline' ? 'stroke' : 'edge'}`);
+    }
+
+    // Yellow never touches Yellow: a Click cursor's rings sit wholly inside or wholly clear of every Yellow outline's stroke.
+    // The pointer body (Paper with an Ink outline) may cross a line, so only the ring box is tested.
+    {
+      const rb = t.styles.clickCursor?.ringBox;
+      const yellowLines = marks.filter(x => x.role === 'outline' && t.tones[x.tone]?.brandColor === 'yellow');
+      if (rb) for (const cc of marks.filter(x => x.comp === 'Click cursor')) for (const yl of yellowLines) {
+        const rings = [cc.bbox[0], cc.bbox[1], cc.bbox[2] * rb.widthFraction, cc.bbox[3] * rb.heightFraction];
+        const half = metric(t, 'strokeSoloPx') / 2;
+        const outer = grow(yl.bbox, half), inner = grow(yl.bbox, -half);
+        if (overlapArea(rings, outer) > 0 && !contains(inner, rings)) p.push(`${name(cc)} rings touch the Yellow stroke of ${name(yl)}; Yellow never touches Yellow, so move the rings wholly inside the box or clear of its stroke (resize the box)`);
+      }
     }
 
     // Markers across a background edge in the screenshot (half on a dialog, half on the dimmed backdrop):

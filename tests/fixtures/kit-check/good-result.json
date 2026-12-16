@@ -89,6 +89,13 @@
       "kits": [
         "$KIT_HASH"
       ]
+    },
+    {
+      "name": "Click cursor",
+      "found": 1,
+      "kits": [
+        "$KIT_HASH"
+      ]
     }
   ],
   "variables": [
