@@ -643,7 +643,7 @@ async function captureOne(page, spec, base, file) {
   ]);
 
   const url = base === SITE ? resolveUrl(SITE, spec.url) : resolveUrl(BASELINE, spec.baselineUrl || spec.url);
-  const res = await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
+  const res = await page.goto(url, { waitUntil: spec.waitUntil || brief.waitUntil || 'networkidle2', timeout: 60000 });
   const status = res ? res.status() : null;
   // The pointer keeps its last position across tabs and runs, and a leftover hover style would make two
   // identical captures differ. Start every shot just off the page: (1, 1) is inside the WordPress logo's

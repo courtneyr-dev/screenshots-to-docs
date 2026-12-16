@@ -115,6 +115,10 @@ node scripts/chrome.mjs --config p1-editor.config.json --check
 
 The printed command starts a separate Chrome instance with your profile directory and debugging port. The regular Chrome is left alone. While it runs, any local process can drive it through the port; close the window when you're done.
 
+If the debugging Chrome is blocked and the person approves Claude in Chrome instead, capture there: save each shot with `save_to_disk`, copy it to `<run>/raw/<slug>.jpg`, and record its sha256 and size in the handoff. Run `record-annotation.mjs` with `--skip-annotation "captured outside capture.mjs"`, and start HANDOFF.md with "Not harness-verified".
+
+Before any capture, hide extension UI (Grammarly, password managers) with CSS in the page and in the editor iframe. Probe keyboard and delete interactions on a scratch page or template, never on the page you capture: on 2026-12-15 a Delete-key test removed a block from the captured page and restoring it took 12 calls.
+
 ### 3. The person signs in
 
 Ask the person to complete the Google sign-in in that window, choose the workstream in the editor's selector, and tell you when the Blocks panel, canvas, and properties panel are on screen. A page that says "Loading Authenticating…" or asks the person to log in isn't signed in. Stop and ask again.

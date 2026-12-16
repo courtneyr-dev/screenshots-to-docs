@@ -123,6 +123,7 @@ On every shot, before capturing:
 | `baseline`    | no                        | Site being replaced. Turns on parity mode. `--baseline` overrides. |
 | `dpr`         | no                        | Device scale factor, default 2.                                    |
 | `colorScheme` | no                        | `light` (default) or `dark` for every shot.                        |
+| `waitUntil` | no | Page-load wait for every shot: `networkidle2` (default) or `domcontentloaded` for apps that keep a connection open. |
 | `auth`        | only for `loggedIn` shots | See Auth.                                                          |
 | `outDir`      | no                        | Default `./screenshots/<topic>/`.                                  |
 
@@ -139,6 +140,7 @@ On every shot, before capturing:
 | `viewport`                   | `[width, height]`, default `[1440, 900]`. Use `[390, 844]` for mobile.                     |
 | `fullPage`                   | Capture the full scroll height.                                                            |
 | `colorScheme`                | Per-shot `light` / `dark`.                                                                 |
+| `waitUntil`                  | Per-shot page-load wait; overrides the brief's.                                            |
 | `hide`                       | Array of selectors to hide (`visibility: hidden`): emails, cookie banners, live chat.      |
 | `scrollTo`, `click`, `hover` | Selectors to act on before capture.                                                        |
 | `evaluateBefore`             | JS string run in the page. Flaky; use last.                                                |
