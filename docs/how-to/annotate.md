@@ -42,12 +42,14 @@ the old colors.
 
 1. Make the annotated frame beside the clean one: a frame the size of the image, holding a copy of the image
    only. Name it `[<id>] — <title> — <release> — annotated`. The clean frame stays untouched.
+
+   **Crop before you mark.** When two shots show one control in two states (open and closed lock, on and off), crop each to the control and its block so the difference fills the frame at docs width. Capture the crop at 2x (Chrome's zoom on the region; the harness has no crop option yet) rather than scaling a full-window shot down. PCC-5448: the full 1359x896 window shots looked the same to the reader; 660x286 crops of the toolbar made the lock change obvious. Crop both shots of a pair to the same region so the marks line up. Keep one landmark in frame: a panel's breadcrumb or tabs, the block above or below, or the label beside a control. A crop of the element alone leaves the reader unable to find it (PCC-4443: element-only crops read as "too tight"; about 20 percent more per side fixed it).
+
 2. Open the Assets panel (**Option+2**) and drag marks onto the image:
 
    - **Highlight box** over the area the step is about. Resize it with the corner handles; never fill it.
      When the target is one icon inside a dark toolbar, outline the whole toolbar, outside its edge: a box
      on the icon alone crosses the toolbar's edge and separators.
-   - **Crop before you mark.** When two shots show one control in two states (open and closed lock, on and off), crop each to the control and its block so the difference fills the frame at docs width. Capture the crop at 2x (Chrome's zoom on the region; the harness has no crop option yet) rather than scaling a full-window shot down. PCC-5448: the full 1359x896 window shots looked the same to the reader; 660x286 crops of the toolbar made the lock change obvious. Crop both shots of a pair to the same region so the marks line up.
    - **Cursor** only when the reader has to find what to click, such as one icon in a toolbar. Put its tip on the target, and grow the Highlight box until the cursor clears the box's line. With nothing to click, leave it out.
    - **Step badge** next to each area, numbered in reading order.
    - **Callout label** when the UI element needs its name on the image.
@@ -76,8 +78,8 @@ the old colors.
    declare every region of personal data. The protocol is in
    [Annotation kit](../reference/annotation-kit.html#placing-marks-so-they-can-be-verified).
 6. Pick tones by the job: **Ink** is the default and works on light and dark. **Yellow** marks the one focal step of the frame (its badge and its outline); don't use it for a second step.
-7. **Give marks room.** Keep 3 px of clear space between the outer edges of two Highlight boxes, halo
-   included. A box drawn inside another box clears the outer box's inner stroke edge by 3 px. A Step badge
+7. **Give marks room.** Keep 3 px of clear space between the outer edges of two Highlight boxes
+   (count a halo only on a tone that has one; Yellow has none). A box drawn inside another box clears the outer box's inner stroke edge by 3 px. A Step badge
    sits wholly inside a box or clear of its stroke, and wholly on one surface of the screenshot: never half
    on a dialog and half on the dimmed backdrop.
 8. When the UI didn't change since the last release, copy last release's annotated frame and swap in the new

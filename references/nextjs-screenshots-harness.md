@@ -123,7 +123,7 @@ On every shot, before capturing:
 | `baseline`    | no                        | Site being replaced. Turns on parity mode. `--baseline` overrides. |
 | `dpr`         | no                        | Device scale factor, default 2.                                    |
 | `colorScheme` | no                        | `light` (default) or `dark` for every shot.                        |
-| `waitUntil` | no | Page-load wait for every shot: `networkidle2` (default) or `domcontentloaded` for apps that keep a connection open. |
+| `waitUntil`   | no                        | Page-load wait for every shot: `networkidle2` (default) or `domcontentloaded` for apps that keep a connection open. |
 | `auth`        | only for `loggedIn` shots | See Auth.                                                          |
 | `outDir`      | no                        | Default `./screenshots/<topic>/`.                                  |
 
