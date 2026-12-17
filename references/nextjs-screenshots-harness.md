@@ -143,7 +143,7 @@ On every shot, before capturing:
 | `waitUntil`                  | Per-shot page-load wait; overrides the brief's.                                            |
 | `hide`                       | Array of selectors to hide (`visibility: hidden`): emails, cookie banners, live chat.      |
 | `scrollTo`, `click`, `hover` | Selectors to act on before capture.                                                        |
-| `evaluateBefore`             | JS string run in the page. Flaky; use last.                                                |
+| `evaluateBefore`             | JS run after the steps, before the screenshot. Inspect the real element first (initials can be nested or restyled) and open the PNG to confirm a swap took. |
 | `delay`                      | Extra ms after settling, default 800.                                                      |
 | `section`                    | Gallery group.                                                                             |
 

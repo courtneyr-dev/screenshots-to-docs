@@ -1,0 +1,88 @@
+{
+ "topic": "{{topic}}",
+ "site": "{{baseUrl}}",
+ "description": "Comments panel shots for the P1 editor, verified on a Bureau sandbox with puck-css 0.33.0. Selectors: comments-panel-toggle, comments-view-toggle (view tabs), Reply on a card opens the thread view. The block comment trigger (comment-trigger, inside the canvas iframe) was not captured: find out whether it needs a hover or selection first.",
+ "dpr": 2,
+ "presets": [
+  "p1-editor"
+ ],
+ "shots": [
+  {
+   "slug": "comments-panel",
+   "label": "Comments panel open on Seen, This page",
+   "url": "{{editorUrl}}",
+   "delay": 1500,
+   "section": "editor",
+   "viewport": [
+    1400,
+    900
+   ],
+   "actions": [
+    {
+     "editorReady": {
+      "projectName": "{{projectName}}",
+      "pageLabel": "{{pageLabel}}"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "click": "[data-testid=comments-panel-toggle]"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": "[data-testid=comments-view-toggle] *",
+     "text": "Seen"
+    },
+    {
+     "wait": 2500
+    }
+   ],
+   "evaluateBefore": "document.querySelectorAll('*').forEach(e=>{if(e.children.length===0){const t=e.textContent;if(/pantheon\\.io/.test(t))e.textContent=t.replace(/[\\w.]+@pantheon\\.io/g,'jordan.lee@example.com');else if(t.trim()==='CO')e.textContent='JL'}});"
+  },
+  {
+   "slug": "thread-open-in-context",
+   "label": "Thread view with Open in context",
+   "url": "{{editorUrl}}",
+   "delay": 1500,
+   "section": "editor",
+   "viewport": [
+    1400,
+    900
+   ],
+   "actions": [
+    {
+     "editorReady": {
+      "projectName": "{{projectName}}",
+      "pageLabel": "{{pageLabel}}"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "click": "[data-testid=comments-panel-toggle]"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": "[data-testid=comments-view-toggle] *",
+     "text": "Seen"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": "button",
+     "text": "Reply"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "evaluateBefore": "document.querySelectorAll('*').forEach(e=>{if(e.children.length===0){const t=e.textContent;if(/pantheon\\.io/.test(t))e.textContent=t.replace(/[\\w.]+@pantheon\\.io/g,'jordan.lee@example.com');else if(t.trim()==='CO')e.textContent='JL'}});"
+  }
+ ]
+}
