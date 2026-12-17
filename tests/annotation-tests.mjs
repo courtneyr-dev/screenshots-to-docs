@@ -526,10 +526,10 @@ await test('regression, fixed: translations-sync-1 without box 3 or the Redact l
   }));
   assert.equal(r.status, 'pass', JSON.stringify(r.checks.filter(c => c.status === 'fail')));
 });
-await test('a Yellow solo mark on a light screenshot passes the checks and asks a person to confirm it reads', () => {
+await test('a Yellow solo mark on a light screenshot passes the checks without a person: its numbered marker carries the step', () => {
   const r = verifyAnnotation(inputFor(F['light-ui'], { mutate: m => { const n = node(m, /^Step 1/); n.component.variant.Tone = 'Yellow'; n.fills = [{ type: 'SOLID', hex: T.brand.yellow.hex, opacity: 1 }]; n.strokes = []; n.markHex = T.brand.yellow.hex; n.texts[0].fillHex = T.brand.ink.hex; n.texts[0].surfaceHex = T.brand.yellow.hex; } }));
   for (const id of ['contrast', 'grayscale']) assert.ok(!failedIds(r).includes(id), `${id} should not fail for a solo Yellow mark; failed: ${failedIds(r).join(', ')}`);
-  assert.ok(r.humanReview.some(h => h.id === 'solo-legibility' && /no halo/.test(h.reason)), 'a person confirms a halo-less Yellow mark reads');
+  assert.ok(!r.humanReview.some(h => h.id === 'solo-legibility'), 'the numbered marker is measured, so no person check is needed');
 });
 await test('tone colors: Paper keeps its Ink halo, Yellow has none', () => {
   assert.equal(toneColors(T, 'Paper').halo, T.brand.ink.hex.toUpperCase());

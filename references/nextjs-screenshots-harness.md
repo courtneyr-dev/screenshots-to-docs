@@ -116,36 +116,36 @@ On every shot, before capturing:
 
 ### Top-level fields
 
-| Field         | Required                  | Notes                                                              |
-| ------------- | ------------------------- | ------------------------------------------------------------------ |
-| `topic`       | yes                       | kebab-case slug; default output folder name.                       |
-| `site`        | yes                       | Next.js base URL. `--site` overrides.                              |
-| `baseline`    | no                        | Site being replaced. Turns on parity mode. `--baseline` overrides. |
-| `dpr`         | no                        | Device scale factor, default 2.                                    |
-| `colorScheme` | no                        | `light` (default) or `dark` for every shot.                        |
+| Field         | Required                  | Notes                                                                                                               |
+| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `topic`       | yes                       | kebab-case slug; default output folder name.                                                                        |
+| `site`        | yes                       | Next.js base URL. `--site` overrides.                                                                               |
+| `baseline`    | no                        | Site being replaced. Turns on parity mode. `--baseline` overrides.                                                  |
+| `dpr`         | no                        | Device scale factor, default 2.                                                                                     |
+| `colorScheme` | no                        | `light` (default) or `dark` for every shot.                                                                         |
 | `waitUntil`   | no                        | Page-load wait for every shot: `networkidle2` (default) or `domcontentloaded` for apps that keep a connection open. |
-| `auth`        | only for `loggedIn` shots | See Auth.                                                          |
-| `outDir`      | no                        | Default `./screenshots/<topic>/`.                                  |
+| `auth`        | only for `loggedIn` shots | See Auth.                                                                                                           |
+| `outDir`      | no                        | Default `./screenshots/<topic>/`.                                                                                   |
 
 ### Shot fields
 
-| Field                        | Notes                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `slug`                       | Required. Filename stem, e.g. `02-pricing-mobile`.                                         |
-| `url`                        | Required. Path or full URL.                                                                |
-| `label`                      | Gallery caption.                                                                           |
-| `baselineUrl`                | Path on the baseline when it differs, e.g. `/2024/05/hello-world/` vs `/blog/hello-world`. |
-| `compare`                    | `false` skips the baseline capture for this shot (Next.js-only pages).                     |
-| `loggedIn`                   | `true` uses the authenticated session. Shots are public by default.                        |
-| `viewport`                   | `[width, height]`, default `[1440, 900]`. Use `[390, 844]` for mobile.                     |
-| `fullPage`                   | Capture the full scroll height.                                                            |
-| `colorScheme`                | Per-shot `light` / `dark`.                                                                 |
-| `waitUntil`                  | Per-shot page-load wait; overrides the brief's.                                            |
-| `hide`                       | Array of selectors to hide (`visibility: hidden`): emails, cookie banners, live chat.      |
-| `scrollTo`, `click`, `hover` | Selectors to act on before capture.                                                        |
-| `evaluateBefore`             | JS string run in the page. Flaky; use last.                                                |
-| `delay`                      | Extra ms after settling, default 800.                                                      |
-| `section`                    | Gallery group.                                                                             |
+| Field                        | Notes                                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`                       | Required. Filename stem, e.g. `02-pricing-mobile`.                                                                                                          |
+| `url`                        | Required. Path or full URL.                                                                                                                                 |
+| `label`                      | Gallery caption.                                                                                                                                            |
+| `baselineUrl`                | Path on the baseline when it differs, e.g. `/2024/05/hello-world/` vs `/blog/hello-world`.                                                                  |
+| `compare`                    | `false` skips the baseline capture for this shot (Next.js-only pages).                                                                                      |
+| `loggedIn`                   | `true` uses the authenticated session. Shots are public by default.                                                                                         |
+| `viewport`                   | `[width, height]`, default `[1440, 900]`. Use `[390, 844]` for mobile.                                                                                      |
+| `fullPage`                   | Capture the full scroll height.                                                                                                                             |
+| `colorScheme`                | Per-shot `light` / `dark`.                                                                                                                                  |
+| `waitUntil`                  | Per-shot page-load wait; overrides the brief's.                                                                                                             |
+| `hide`                       | Array of selectors to hide (`visibility: hidden`): emails, cookie banners, live chat.                                                                       |
+| `scrollTo`, `click`, `hover` | Selectors to act on before capture.                                                                                                                         |
+| `evaluateBefore`             | JS run after the steps, before the screenshot. Inspect the real element first (initials can be nested or restyled) and open the PNG to confirm a swap took. |
+| `delay`                      | Extra ms after settling, default 800.                                                                                                                       |
+| `section`                    | Gallery group.                                                                                                                                              |
 
 ## Auth
 
