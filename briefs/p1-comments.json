@@ -1,7 +1,7 @@
 {
  "topic": "{{topic}}",
  "site": "{{baseUrl}}",
- "description": "Comments panel shots for the P1 editor, verified on a Bureau sandbox with puck-css 0.33.0. Selectors: comments-panel-toggle, comments-view-toggle (view tabs), Reply on a card opens the thread view. The block comment trigger (comment-trigger, inside the canvas iframe) was not captured: find out whether it needs a hover or selection first.",
+ "description": "Comments panel shots for the P1 editor, verified on a Bureau sandbox with puck-css 0.33.0. Selectors: comments-panel-toggle, comments-view-toggle (view tabs), Reply on a card opens the thread view. The block trigger (aria-label 'Comment on this', inside the canvas iframe) renders only while a block is hovered and is not clickable by a raw click step, so the composer shot opens it from an async evaluateBefore. Avatars are Gravatar images, so evaluateBefore swaps their src for a JL initials SVG; a text replace does not touch them.",
  "dpr": 2,
  "presets": [
   "p1-editor"
@@ -40,7 +40,32 @@
      "wait": 2500
     }
    ],
-   "evaluateBefore": "document.querySelectorAll('*').forEach(e=>{if(e.children.length===0){const t=e.textContent;if(/pantheon\\.io/.test(t))e.textContent=t.replace(/[\\w.]+@pantheon\\.io/g,'jordan.lee@example.com');else if(t.trim()==='CO')e.textContent='JL'}});"
+   "evaluateBefore": "document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&/pantheon\\.io/.test(e.textContent))e.textContent=e.textContent.replace(/[\\w.]+@pantheon\\.io/g,'jordan.lee@example.com')});const av='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><rect width=\"80\" height=\"80\" fill=\"#FFCA28\"/><text x=\"40\" y=\"52\" font-size=\"32\" font-family=\"Inter,Arial\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#000\">JL</text></svg>');document.querySelectorAll('img').forEach(i=>{if(/gravatar|googleusercontent|avatar/i.test(i.src)){i.removeAttribute('srcset');i.src=av}});"
+  },
+  {
+   "slug": "comment-composer",
+   "label": "Block comment composer after hovering a block",
+   "url": "{{editorUrl}}",
+   "delay": 1500,
+   "section": "editor",
+   "viewport": [
+    1400,
+    900
+   ],
+   "actions": [
+    {
+     "editorReady": {
+      "projectName": "{{projectName}}",
+      "pageLabel": "{{pageLabel}}"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "wait": 500
+    }
+   ],
+   "evaluateBefore": "(async()=>{document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&/pantheon\\.io/.test(e.textContent))e.textContent=e.textContent.replace(/[\\w.]+@pantheon\\.io/g,'jordan.lee@example.com')});const av='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><rect width=\"80\" height=\"80\" fill=\"#FFCA28\"/><text x=\"40\" y=\"52\" font-size=\"32\" font-family=\"Inter,Arial\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#000\">JL</text></svg>');document.querySelectorAll('img').forEach(i=>{if(/gravatar|googleusercontent|avatar/i.test(i.src)){i.removeAttribute('srcset');i.src=av}});const d=document.querySelector('iframe').contentDocument;const blk=d.querySelectorAll('[data-puck-component]')[1];blk.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));blk.dispatchEvent(new MouseEvent('mouseenter'));await new Promise(r=>setTimeout(r,600));d.querySelector(\"[aria-label='Comment on this']\").click();await new Promise(r=>setTimeout(r,1500));return 'ok'})()"
   },
   {
    "slug": "thread-open-in-context",
@@ -82,7 +107,7 @@
      "wait": 1500
     }
    ],
-   "evaluateBefore": "document.querySelectorAll('*').forEach(e=>{if(e.children.length===0){const t=e.textContent;if(/pantheon\\.io/.test(t))e.textContent=t.replace(/[\\w.]+@pantheon\\.io/g,'jordan.lee@example.com');else if(t.trim()==='CO')e.textContent='JL'}});"
+   "evaluateBefore": "document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&/pantheon\\.io/.test(e.textContent))e.textContent=e.textContent.replace(/[\\w.]+@pantheon\\.io/g,'jordan.lee@example.com')});const av='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><rect width=\"80\" height=\"80\" fill=\"#FFCA28\"/><text x=\"40\" y=\"52\" font-size=\"32\" font-family=\"Inter,Arial\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#000\">JL</text></svg>');document.querySelectorAll('img').forEach(i=>{if(/gravatar|googleusercontent|avatar/i.test(i.src)){i.removeAttribute('srcset');i.src=av}});"
   }
  ]
 }
