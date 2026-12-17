@@ -661,8 +661,13 @@ export function verifyAnnotation(input) {
       const gFill = grayOf(fill);
       const gWorst = around.map(L => via(gFill, L)).reduce((a, b) => Math.min(a, b), Infinity);
       if (isSolo) {
-        // A solo tone has no halo, so it can't reach 3:1 on a light region by design. A person confirms it reads.
-        if (worst < t.contrast.graphicalObject || gWorst < t.contrast.graphicalObject) review('solo-legibility', `"${x.n.name}" is a ${x.tone} mark with no halo and reaches ${round2(worst)}:1 against the screenshot beside it (${round2(gWorst)}:1 in grayscale; the standard is ${t.contrast.graphicalObject}:1). Open the export and confirm it is easy to see, and that the numeral and the alt text carry the step without the color`);
+        // A solo tone has no halo, so its line can't reach 3:1 on a light region. It stands on the step it marks:
+        // measured, not left to a person. The frame must carry a numbered marker whose numeral reaches text contrast
+        // on its surface, so the step reads without the color (WCAG 1.4.1) and the alt text names it in order.
+        if (worst < t.contrast.graphicalObject || gWorst < t.contrast.graphicalObject) {
+          const numbered = marks.some(m => m.role === 'marker' && (m.n.texts || []).some(tx => /^\d+$/.test((tx.characters || '').trim()) && tx.fillHex && tx.surfaceHex && contrast(tx.fillHex, tx.surfaceHex) >= t.contrast.textNormal));
+          if (!numbered) p.push(`"${x.n.name}" is a ${x.tone} mark with no halo and reaches only ${round2(worst)}:1 against the screenshot beside it; the frame needs a numbered marker whose numeral reaches ${t.contrast.textNormal}:1 so the step does not depend on the color`);
+        }
       } else {
         if (worst < t.contrast.graphicalObject) p.push(`"${x.n.name}" reaches only ${round2(worst)}:1 against the screenshot beside it; needs ${t.contrast.graphicalObject}:1 through its fill or its halo`);
         if (gWorst < t.contrast.graphicalObject) g.push(`"${x.n.name}" drops to ${round2(gWorst)}:1 in grayscale; it must stay distinguishable without its hue`);
@@ -813,7 +818,6 @@ export const HUMAN_REVIEW_DOCS = {
   'target-geometry': 'A target has a selector but no bounding box, so its position was not checked.',
   'text-fit': "Text is close to its box width. The overflow check is an estimate, because Figma doesn't expose measured overflow.",
   'font-fallback': 'Labels use the contract\'s label fallback font because the label font was unavailable when the kit was built. Only a contract that lists a fallback raises this.',
-  'solo-legibility': 'A Yellow mark has no halo, so on a light screenshot it falls short of 3:1 by design. Open the export and confirm the mark is easy to see; the numeral and the alt text must carry the step without the color.',
   'yellow-budget': 'A Yellow mark is in the frame. Yellow marks one focal step (its badge and its outline); confirm no other step uses it.',
   'alt-text': 'The alt text is ambiguous (generic step labels, a one-word subject, or annotation words).',
   'alt-task': 'The alt text says what the screen is and what the reader does there. Always required.',
