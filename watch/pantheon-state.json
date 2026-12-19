@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-18T13:20:02.218Z",
+  "checked_at": "2026-12-19T13:19:42.899Z",
   "products": {
     "content-publisher-drupal": "1.0.5",
     "terminus": "4.3.5",
@@ -39,7 +39,7 @@
   },
   "feeds": {
     "pantheon-release-notes": {
-      "last": "2026-12-15T22:30:00.000Z"
+      "last": "2026-12-18T22:13:00.000Z"
     }
   }
 }
